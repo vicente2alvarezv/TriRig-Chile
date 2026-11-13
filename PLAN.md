@@ -18,6 +18,7 @@ Sitio del distribuidor de TriRig en Chile (tririg.com es la marca original, en E
 | R4 | Uso de marca: el usuario confirmó que son distribuidores. | Se usan el nombre, el logo y las fotos oficiales. Falta el kit de marca (logo en alta, fotos) para alojarlo en el sitio en vez de enlazarlo desde tririg.com. |
 | R5 | Afirmaciones técnicas (watts ahorrados, pesos, compatibilidades). | Solo se dice lo que TriRig publica, y cuando es una cifra de rendimiento se atribuye ("según TriRig…"). Compatibilidad de Super-X por modelo de bici, tal como la vende TriRig. |
 | R6 | Portada y "Cinco zonas" usan material oficial de TriRig (video de lanzamiento del Beta System y foto de la bici armada) enlazado desde su tienda; la banda "Cómo comprar" aún usa un clip gratuito de Mixkit. | Funciona, pero depende de que TriRig no cambie esos archivos. Con el kit de marca, alojarlos en el proyecto. |
+| R6b | La portada usa videos del canal de YouTube de TriRig ("Pros and Age-Groupers on the Queen K", "Kona '26: New Speedmax and More Queen K Rigs"), incrustados con youtube-nocookie. Muestran triatletas reconocibles. | Confirmar con TriRig que se pueden usar en el sitio chileno. A futuro: pedirles los archivos originales y alojarlos aquí (sin YouTube, más livianos y sin su interfaz en celular). |
 | R7 | Reseñas: TriRig tiene reseñas reales en su tienda de EE. UU. | No se copian como si fueran de Chile. Se agregarán reseñas de clientes chilenos cuando existan. |
 
 ## 3. Identidad
