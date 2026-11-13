@@ -18,27 +18,37 @@ import { BRAND, byKind, getProduct, KIND_LABEL, PRODUCTS, type Kind } from "@/li
 const FILES = "https://cdn.shopify.com/s/files/1/0561/0848/2729/files/";
 const LAUNCH = { src: `${FILES}beta-system-launch-loop-desktop.mp4`, mobileSrc: `${FILES}beta-system-launch-loop-mobile.mp4` };
 
+/**
+ * TriRig's own YouTube films (privacy-enhanced embeds): "Pros and Age-Groupers on the Queen K" and
+ * "Kona '26: New Speedmax and More Queen K Rigs". Each slide lasts as long as its clip, so nothing repeats.
+ */
+const QUEEN_K = "x95eQA1riA8";
+const KONA_RIGS = "qAgEECQ0tE8";
+
 const HERO: HeroSlide[] = [
   {
     label: "Apoyabrazos",
     title: "Horas en posición aero",
     cta: { text: "Ver apoyabrazos", href: "/tienda?tipo=apoyabrazos" },
     readout: { value: "180 km", name: "Ciclismo de un Ironman" },
-    media: { kind: "video", ...LAUNCH, poster: `${FILES}08-beta-system-riding.jpg`, segment: [4, 6.9] },
+    media: { kind: "youtube", id: QUEEN_K, segment: [134, 146], poster: `${FILES}08-beta-system-riding.jpg` },
+    duration: 12000,
   },
   {
     label: "Hidratación trasera",
     title: "Toma agua sin frenar",
     cta: { text: "Ver Beta System", href: "/producto/beta-system" },
     readout: { value: "×3", name: "Caramagiolas detrás del sillín" },
-    media: { kind: "video", ...LAUNCH, poster: `${FILES}09-beta-system-riding-closeup.jpg`, segment: [0, 3.6] },
+    media: { kind: "video", ...LAUNCH, poster: `${FILES}09-beta-system-riding-closeup.jpg`, segment: [0, 7.25] },
+    duration: 7200,
   },
   {
-    label: "Nivel élite",
+    label: "Kona 2026",
     title: "Cada pieza, nivel pro",
     cta: { text: "Arma tu bici", href: "/arma-tu-bici" },
-    readout: { value: "5 zonas", name: "Un solo sistema" },
-    media: { kind: "tour", src: `${FILES}08-beta-system-riding.jpg`, alt: "Bici de triatlón con componentes TriRig, recorrida en detalle" },
+    readout: { value: "Queen K", name: "Bicis de la élite en Kona" },
+    media: { kind: "bands", id: KONA_RIGS, segment: [421, 433], bands: 3, poster: `${FILES}09-beta-system-riding-closeup.jpg` },
+    duration: 11000,
   },
 ];
 

@@ -1,21 +1,25 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useMotion } from "@/components/motion";
+import { YouTubeBg } from "@/components/youtube-bg";
 
 export type HeroMedia =
   /** A clip, optionally a vertical cut for phones and a [start, end] segment in seconds. */
   | { kind: "video"; src: string; mobileSrc?: string; poster: string; segment?: [number, number] }
-  /** A still photo with a slow camera tour across it. */
-  | { kind: "tour"; src: string; alt: string };
+  /** A segment of a YouTube film used as background. */
+  | { kind: "youtube"; id: string; segment: [number, number]; poster?: string }
+  /** One YouTube segment revealed in stacked bands, one after another, split by lime lines. */
+  | { kind: "bands"; id: string; segment: [number, number]; bands: number; poster?: string };
 
 export interface HeroSlide {
   label: string;
   title: string;
   cta: { text: string; href: string };
   media: HeroMedia;
+  /** How long the slide stays, in ms. Match the clip so it never repeats inside a slide. */
+  duration?: number;
   /** Corner readout: a big figure and what it means. */
   readout?: { value: string; name: string };
 }
@@ -32,18 +36,32 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const start = useRef<{ x: number; y: number } | null>(null);
 
+  const durationOf = (i: number) => slides[i].duration ?? SLIDE_MS;
+
+  // A few seconds after load, get the other YouTube scenes ready so they don't start from black.
+  const [warm, setWarm] = useState(false);
   useEffect(() => {
-    if (paused || slides.length < 2) return;
-    const id = window.setTimeout(() => setIndex((i) => (i + 1) % slides.length), SLIDE_MS);
+    const id = window.setTimeout(() => setWarm(true), 4000);
     return () => window.clearTimeout(id);
-  }, [paused, index, slides.length]);
+  }, []);
 
   useEffect(() => {
+    if (paused || slides.length < 2) return;
+    const id = window.setTimeout(() => setIndex((i) => (i + 1) % slides.length), slides[index].duration ?? SLIDE_MS);
+    return () => window.clearTimeout(id);
+  }, [paused, index, slides]);
+
+  // A slide that comes back starts its clip from the beginning; resuming from pause continues.
+  const lastActive = useRef(-1);
+  useEffect(() => {
+    const entering = lastActive.current !== index;
+    lastActive.current = index;
     videos.current.forEach((v, i) => {
       if (!v) return;
       if (i === index && !paused) {
         const m = slides[i].media;
-        if (m.kind === "video" && m.segment && (v.currentTime < m.segment[0] || v.currentTime >= m.segment[1])) v.currentTime = m.segment[0];
+        const from = m.kind === "video" && m.segment ? m.segment[0] : 0;
+        if (entering) v.currentTime = from;
         v.play().catch(() => {});
       } else {
         v.pause();
@@ -106,10 +124,21 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
                 {m.mobileSrc && <source src={m.mobileSrc} media="(max-width: 767px)" type="video/mp4" />}
                 <source src={m.src} type="video/mp4" />
               </video>
+            ) : m.kind === "youtube" ? (
+              <YouTubeBg id={m.id} segment={m.segment} poster={m.poster} playing={on && !paused} prepare={warm} />
             ) : (
-              <div key={on ? `tour-${index}` : "tour"} className={`absolute inset-0 ${on ? "recorrido" : ""}`} style={{ ["--dur" as string]: `${SLIDE_MS}ms` }}>
-                <Image src={m.src} alt={m.alt} fill sizes="100vw" className="object-cover" />
-              </div>
+              <>
+                <YouTubeBg id={m.id} segment={m.segment} poster={m.poster} playing={on && !paused} prepare={warm} />
+                {/* Carbon shutters that open band by band, leaving lime seams like a film being cut */}
+                <div aria-hidden="true" className="absolute inset-0 flex flex-col">
+                  {Array.from({ length: m.bands }, (_, k) => (
+                    <div key={k} className="relative flex-1 border-t-[3px] border-senal first:border-t-0">
+                      <div key={on ? `abre-${index}` : "cerrada"} className={`absolute inset-0 bg-fondo ${on ? "persiana" : ""}`} style={{ animationDelay: `${300 + k * 280}ms` }} />
+                      <span className="etiqueta cifras absolute left-4 top-3 text-senal sm:left-10 lg:left-16">{String(k + 1).padStart(2, "0")}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
             <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_11_10/0.92),rgb(8_11_10/0.1)_55%,rgb(8_11_10/0.45))]" />
           </div>
@@ -132,7 +161,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
               <span
                 key={`${index}-${paused}`}
                 className={`block h-full bg-senal ${i < index ? "w-full" : i === index && !paused ? "llena" : i === index ? "w-full" : "w-0"}`}
-                style={{ ["--dur" as string]: `${SLIDE_MS}ms` }}
+                style={{ ["--dur" as string]: `${durationOf(i)}ms` }}
               />
             </span>
           ))}
@@ -183,7 +212,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
                   pathLength={100}
                   strokeDasharray="100"
                   className={paused ? "" : "anillo"}
-                  style={{ strokeDashoffset: paused ? 0 : undefined, ["--dur" as string]: `${SLIDE_MS}ms` }}
+                  style={{ strokeDashoffset: paused ? 0 : undefined, ["--dur" as string]: `${durationOf(index)}ms` }}
                 />
               </svg>
             ) : (

@@ -278,15 +278,12 @@ body {
   .foco-pulso { display: none; }
 }
 
-/* Hero "camera tour" over a still photo: rear bottles → cockpit → front wheel → whole bike. */
-@keyframes recorrido {
-  0% { transform: scale(1.9) translate(21%, 19%); }
-  30% { transform: scale(1.9) translate(-21%, 14%); }
-  62% { transform: scale(1.9) translate(-19%, -20%); }
-  100% { transform: scale(1.12) translate(0, 0); }
+/* Hero bands: carbon shutters slide away to the right, staggered, revealing the film underneath. */
+@keyframes persiana {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
 }
-.recorrido { animation: recorrido var(--dur, 7s) cubic-bezier(0.45, 0, 0.25, 1) both; }
-[data-paused="true"] .recorrido { animation-play-state: paused; }
+.persiana { animation: persiana 900ms cubic-bezier(0.7, 0, 0.2, 1) both; }
 
 /* Native dialog used as a side drawer. */
 dialog.cajon {
