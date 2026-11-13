@@ -225,53 +225,29 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
- * Spotlight on the bike photo. Registered properties let the light glide between zones.
+ * Part outline on the bike photo: wash fades in, contour draws itself, a light runs along the edge,
+ * then the leader line and the name appear.
  * ------------------------------------------------------------------------ */
-@property --sx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
-@property --sy { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
-@property --velo { syntax: "<number>"; inherits: true; initial-value: 0; }
+@keyframes silueta-relleno { from { fill-opacity: 0.32; } to { fill-opacity: 0.07; } }
+.silueta-relleno { fill-opacity: 0.07; animation: silueta-relleno 1.2s ease-out both; }
 
-.foco {
-  transition: --sx 700ms var(--ease-salida), --sy 700ms var(--ease-salida), --velo 500ms ease;
+@keyframes silueta-trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.silueta-trazo { stroke-dasharray: 1; animation: silueta-trazo 900ms var(--ease-salida) both; }
+
+@keyframes silueta-luz { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.silueta-luz {
+  stroke-dasharray: 0.06 0.94;
+  opacity: 0.9;
+  animation: silueta-luz 2.6s linear 900ms infinite;
+  filter: drop-shadow(0 0 6px var(--senal));
 }
-.foco-on { --velo: 0.78; }
-.foco-velo {
-  /* An ellipse that reads as a circle on a 4:3 photo. */
-  background: radial-gradient(
-    ellipse 13% 17.3% at var(--sx) var(--sy),
-    transparent 0 55%,
-    rgb(4 7 6 / calc(var(--velo) * 0.55)) 75%,
-    rgb(4 7 6 / var(--velo)) 100%
-  );
-}
-.foco-anillo {
-  width: 13%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  transition: left 700ms var(--ease-salida), top 700ms var(--ease-salida);
-}
-.foco-centro {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  border: 3px solid var(--senal);
-  box-shadow: 0 0 24px 2px var(--senal), inset 0 0 24px rgb(212 255 58 / 0.35);
-}
-.foco-pulso {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  border: 2px solid var(--senal);
-  animation: foco-pulso 1.8s ease-out infinite;
-}
-@keyframes foco-pulso {
-  from { transform: scale(1); opacity: 0.9; }
-  to { transform: scale(1.9); opacity: 0; }
-}
+
+@keyframes silueta-linea { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.silueta-linea { stroke-dasharray: 1; animation: silueta-linea 500ms var(--ease-salida) 350ms both; }
+@keyframes silueta-punto { from { transform: scale(0); } to { transform: scale(1); } }
+.silueta-punto { transform-box: fill-box; transform-origin: center; animation: silueta-punto 400ms var(--ease-salida) 250ms both; }
+
 .foco-etiqueta {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
   white-space: nowrap;
   border-radius: 999px;
   background: var(--senal);
@@ -279,9 +255,9 @@ body {
   padding: 0.35rem 0.75rem;
   box-shadow: 0 6px 20px -6px rgb(0 0 0 / 0.6);
 }
-[data-paused="true"] .foco-pulso { animation-play-state: paused; }
+[data-paused="true"] .silueta-luz { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .foco-pulso { display: none; }
+  .silueta-luz { display: none; }
 }
 
 /* Native dialog used as a side drawer. */
