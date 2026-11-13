@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+/*
+ * Trig — "Carbono + Señal".
+ * Base: carbon with a green tone (never pure black) and chalk for text.
+ * One accent, high-vis lime, reserved for what you can tap.
+ * Two registers: .carbono (discover: dark, video, motion) and .tiza (shop & cart: light, calm).
+ * Alternative palettes for the identity round: [data-tema="arcilla" | "alpino" | "velodromo"].
+ */
+:root {
+  --fondo: #0e1311;
+  --superficie: #161d1a;
+  --superficie-2: #1f2824;
+  --tiza: #f1efe6;
+  --tiza-2: #e3e0d3;
+  --tinta: #0e1311;
+  --tinta-suave: #4b544f;
+  --niebla: rgb(241 239 230 / 0.74);
+  --linea: rgb(241 239 230 / 0.14);
+  --linea-clara: #d6d2c2;
+  --senal: #d4ff3a;
+  --senal-tinta: #0e1311;
+
+  --r-control: 12px;
+  --r-tarjeta: 20px;
+  --ease-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --barra-movil: 0px;
+}
+[data-tema="arcilla"] {
+  --fondo: #17110d; --superficie: #221914; --superficie-2: #2e221b;
+  --tiza: #f5ede2; --tiza-2: #e8dccb; --tinta: #17110d; --tinta-suave: #5a4c42;
+  --niebla: rgb(245 237 226 / 0.74); --linea: rgb(245 237 226 / 0.14); --linea-clara: #dccdb8;
+  --senal: #ff7a45; --senal-tinta: #17110d;
+}
+[data-tema="alpino"] {
+  --fondo: #0b1220; --superficie: #121b2d; --superficie-2: #1a253b;
+  --tiza: #eef2f7; --tiza-2: #dde4ee; --tinta: #0b1220; --tinta-suave: #47546a;
+  --niebla: rgb(238 242 247 / 0.74); --linea: rgb(238 242 247 / 0.14); --linea-clara: #cbd5e3;
+  --senal: #ffc233; --senal-tinta: #0b1220;
+}
+[data-tema="velodromo"] {
+  --fondo: #151010; --superficie: #1f1817; --superficie-2: #2b2120;
+  --tiza: #f5efe4; --tiza-2: #e9dfcf; --tinta: #151010; --tinta-suave: #5c4b47;
+  --niebla: rgb(245 239 228 / 0.74); --linea: rgb(245 239 228 / 0.14); --linea-clara: #ddcfbd;
+  --senal: #ff4b3e; --senal-tinta: #151010;
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-tiza: var(--tiza);
+  --color-tiza-2: var(--tiza-2);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-niebla: var(--niebla);
+  --color-linea: var(--linea);
+  --color-linea-clara: var(--linea-clara);
+  --color-senal: var(--senal);
+  --color-senal-tinta: var(--senal-tinta);
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --radius-control: var(--r-control);
+  --radius-tarjeta: var(--r-tarjeta);
+}
+
+html {
+  background: var(--fondo);
+  color: var(--tiza);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+body {
+  background: var(--fondo);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+  overflow-x: clip;
+}
+::selection { background: var(--senal); color: var(--senal-tinta); }
+
+:focus-visible {
+  outline: 3px solid var(--senal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.tiza :focus-visible { outline-color: var(--tinta); }
+
+/* Display type: wide like a race number. */
+.display {
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-wrap: balance;
+  /* Safety net: a long word in a wide face must never push the page sideways. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.ancha { font-stretch: 112%; }
+.cifras { font-variant-numeric: tabular-nums; }
+.etiqueta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Registers */
+.carbono { background: var(--fondo); color: var(--tiza); }
+.tiza { background: var(--tiza); color: var(--tinta); }
+
+/* Faint engineering grid, like graph paper. */
+.cuadricula {
+  background-image:
+    linear-gradient(var(--linea) 1px, transparent 1px),
+    linear-gradient(90deg, var(--linea) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+}
+.tiza .cuadricula, .cuadricula-clara {
+  background-image:
+    linear-gradient(rgb(14 19 17 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(14 19 17 / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Primary button: the only place the accent fills a surface. */
+.boton {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  background: var(--senal);
+  color: var(--senal-tinta);
+  padding: 0 1.4rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-salida), box-shadow 160ms;
+}
+.boton:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px var(--senal); }
+.boton:active { transform: translateY(1px); }
+.boton:disabled, .boton[aria-disabled="true"] { opacity: 0.45; transform: none; box-shadow: none; cursor: not-allowed; }
+.boton-linea {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  padding: 0 1.3rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.boton-linea:hover { background: rgb(127 127 127 / 0.12); }
+
+/* Hide scrollbars on draggable rails but keep them scrollable. */
+.carril { scrollbar-width: none; }
+.carril::-webkit-scrollbar { display: none; }
+
+/* ---------------------------------------------------------------------------
+ * Motion. Everything that loops honors [data-paused] and prefers-reduced-motion.
+ * ------------------------------------------------------------------------ */
+@keyframes entra { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.entra { animation: entra 520ms var(--ease-salida) both; }
+
+@keyframes llena { from { width: 0; } to { width: 100%; } }
+.llena { animation: llena var(--dur, 7s) linear both; }
+
+@keyframes anillo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.anillo { animation: anillo var(--dur, 7s) linear both; }
+
+/* Draws a stroke from nothing (pathLength=1). */
+@keyframes trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazo var(--t, 900ms) var(--ease-salida) var(--d, 0ms) forwards; }
+
+@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+.aparece { opacity: 0; animation: aparece 500ms ease var(--d, 0ms) forwards; }
+
+@keyframes rodar { to { transform: rotate(360deg); } }
+.rodar { transform-box: fill-box; transform-origin: center; animation: rodar 1.6s linear infinite; }
+
+/* Splash: logo draws itself, then the curtain lifts. */
+@keyframes telon {
+  0%, 80% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.telon { animation: telon 2600ms ease-in both; }
+
+/* Marquee */
+@keyframes cinta { to { transform: translateX(-50%); } }
+.cinta { display: flex; width: max-content; animation: cinta var(--duracion, 40s) linear infinite; }
+[data-paused="true"] .cinta,
+[data-paused="true"] .rodar { animation-play-state: paused; }
+
+/* Scroll story: the drawing reacts to the active step. */
+.capa { transition: opacity 600ms var(--ease-salida), fill-opacity 600ms var(--ease-salida), stroke-width 600ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cinta, .rodar { animation: none !important; }
+  .telon { animation: telon 1ms both !important; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phone: app feel. Everything here is under 768 px so desktop stays untouched.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  :root { --barra-movil: calc(4.25rem + env(safe-area-inset-bottom)); }
+  body { padding-bottom: var(--barra-movil); }
+  input, select, textarea { font-size: 16px; }
+}
+
+/* Native dialog used as a side drawer. */
+dialog.cajon {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(28rem, 100vw);
+  max-width: 100vw;
+  padding: 0;
+  border: 0;
+  background: var(--tiza);
+  color: var(--tinta);
+}
+/* Calm register for paying: ink button on chalk, the lime stays for discovery. */
+dialog.cajon .boton { background: var(--tinta); color: var(--tiza); }
+dialog.cajon .boton:hover { box-shadow: 0 8px 24px -10px var(--tinta); }
+dialog.cajon::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(2px); }
+dialog.cajon[open] { animation: cajon 320ms var(--ease-salida); }
+@keyframes cajon { from { transform: translateX(100%); } to { transform: none; } }
