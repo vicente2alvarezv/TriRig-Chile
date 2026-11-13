@@ -24,7 +24,7 @@ export function Anatomy() {
         </div>
 
         {ZONES.map((z, i) => (
-          <article key={z.id} className="grid items-center gap-6 border-t border-linea py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-14 md:py-20">
+          <article key={z.id} className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 border-t border-linea py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-14 md:py-20">
             <div className="overflow-hidden rounded-tarjeta border border-linea shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] md:order-2">
               <BikeSpotlight active={z.id} sizes="(min-width: 768px) 55vw, 100vw" />
             </div>
