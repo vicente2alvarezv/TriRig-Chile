@@ -101,7 +101,7 @@ export function ProductBuy({ product: p, kicker }: { product: Product; kicker: s
         </ul>
 
         {zone && (
-          <Link href={`/arma-tu-bici?zona=${zone}`} className="mt-8 inline-flex min-h-11 items-center gap-2 self-start font-bold underline underline-offset-4 hover:text-senal">
+          <Link href="#en-la-bici" className="mt-8 inline-flex min-h-11 items-center gap-2 self-start font-bold underline underline-offset-4 hover:text-senal">
             Mira dónde va en la bici
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
               <path d="M2 7h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

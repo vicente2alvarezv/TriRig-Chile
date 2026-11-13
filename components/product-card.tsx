@@ -25,7 +25,7 @@ export function ProductCard({ product, className = "", sizes = "(min-width: 1024
       </div>
       <div className="flex flex-1 flex-col gap-1 border-t border-linea p-4">
         <p className="etiqueta text-niebla">{KIND_LABEL[product.kind]}</p>
-        <h3 className="display ancha text-lg leading-tight">{product.name}</h3>
+        <h3 className="text-lg font-extrabold leading-snug">{product.name}</h3>
         <p className="text-sm text-niebla">{product.tagline}</p>
         <p className="mt-auto pt-3 text-sm font-bold text-senal">{priceLabel(product.price)}</p>
       </div>

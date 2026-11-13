@@ -166,11 +166,17 @@ body {
 @keyframes entra { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 .entra { animation: entra 520ms var(--ease-salida) both; }
 
-@keyframes llena { from { width: 0; } to { width: 100%; } }
-.llena { animation: llena var(--dur, 7s) linear both; }
+/* Progress bar that fills over --dur (zones tour). */
+@keyframes avanza { from { width: 0; } to { width: 100%; } }
+.avanza { animation: avanza var(--dur, 6s) linear both; }
+[data-paused="true"] .avanza { animation-play-state: paused; }
 
-@keyframes anillo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.anillo { animation: anillo var(--dur, 7s) linear both; }
+/* Hero titles: each word rises out of a blur, one after the other. */
+@keyframes palabra {
+  from { transform: translateY(0.35em); filter: blur(10px); opacity: 0; }
+  to { transform: none; filter: none; opacity: 1; }
+}
+.palabra { animation: palabra 620ms var(--ease-salida) both; }
 
 /* Draws a stroke from nothing (pathLength=1). */
 @keyframes trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -277,13 +283,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .foco-pulso { display: none; }
 }
-
-/* Hero bands: carbon shutters slide away to the right, staggered, revealing the film underneath. */
-@keyframes persiana {
-  from { clip-path: inset(0 0 0 0); }
-  to { clip-path: inset(0 0 0 100%); }
-}
-.persiana { animation: persiana 900ms cubic-bezier(0.7, 0, 0.2, 1) both; }
 
 /* Native dialog used as a side drawer. */
 dialog.cajon {

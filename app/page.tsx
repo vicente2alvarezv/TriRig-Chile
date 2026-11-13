@@ -1,54 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AmbientVideo } from "@/components/ambient-video";
 import { Anatomy } from "@/components/anatomy";
+import { QuoteListPreview } from "@/components/quote-preview";
 import { DemoNotice } from "@/components/example-tag";
 import { MotionProvider } from "@/components/motion";
 import { ProductCard } from "@/components/product-card";
 import { Rail } from "@/components/rail";
 import { Splash } from "@/components/splash";
-import { VideoHero, type HeroSlide } from "@/components/video-hero";
+import { FilmHero, type FilmChapter } from "@/components/film-hero";
 import { BRAND, byKind, getProduct, KIND_LABEL, PRODUCTS, type Kind } from "@/lib/catalog";
 
 /**
- * Official TriRig media (Beta System launch film + build photo), hotlinked from their store until the
- * brand kit is hosted here (PLAN R6). The launch loop is cut in two scenes: aero on the arm cups, and the
- * hand reaching back for a bottle.
+ * Official TriRig Beta System launch film (desktop cut + vertical cut for phones), hotlinked from their
+ * store until the brand kit is hosted here (PLAN R6). It has one cut at 3.75 s: the hand reaching back for
+ * a bottle, then the rider settling into aero. The words change on that cut.
  */
 const FILES = "https://cdn.shopify.com/s/files/1/0561/0848/2729/files/";
-const LAUNCH = { src: `${FILES}beta-system-launch-loop-desktop.mp4`, mobileSrc: `${FILES}beta-system-launch-loop-mobile.mp4` };
-
-/**
- * TriRig's own YouTube films (privacy-enhanced embeds): "Pros and Age-Groupers on the Queen K" and
- * "Kona '26: New Speedmax and More Queen K Rigs". Each slide lasts as long as its clip, so nothing repeats.
- */
-const QUEEN_K = "x95eQA1riA8";
-const KONA_RIGS = "qAgEECQ0tE8";
-
-const HERO: HeroSlide[] = [
+const FILM = {
+  src: `${FILES}beta-system-launch-loop-desktop.mp4`,
+  mobileSrc: `${FILES}beta-system-launch-loop-mobile.mp4`,
+  poster: `${FILES}09-beta-system-riding-closeup.jpg`,
+};
+const CHAPTERS: FilmChapter[] = [
   {
-    label: "Apoyabrazos",
-    title: "Horas en posición aero",
-    cta: { text: "Ver apoyabrazos", href: "/tienda?tipo=apoyabrazos" },
-    readout: { value: "180 km", name: "Ciclismo de un Ironman" },
-    media: { kind: "youtube", id: QUEEN_K, segment: [134, 146], poster: `${FILES}08-beta-system-riding.jpg` },
-    duration: 12000,
-  },
-  {
+    from: 0,
     label: "Hidratación trasera",
     title: "Toma agua sin frenar",
     cta: { text: "Ver Beta System", href: "/producto/beta-system" },
     readout: { value: "×3", name: "Caramagiolas detrás del sillín" },
-    media: { kind: "video", ...LAUNCH, poster: `${FILES}09-beta-system-riding-closeup.jpg`, segment: [0, 7.25] },
-    duration: 7200,
   },
   {
-    label: "Kona 2026",
-    title: "Cada pieza, nivel pro",
-    cta: { text: "Arma tu bici", href: "/arma-tu-bici" },
-    readout: { value: "Queen K", name: "Bicis de la élite en Kona" },
-    media: { kind: "bands", id: KONA_RIGS, segment: [421, 433], bands: 3, poster: `${FILES}09-beta-system-riding-closeup.jpg` },
-    duration: 11000,
+    from: 3.75,
+    label: "Posición aero",
+    title: "Horas en posición aero",
+    cta: { text: "Ver apoyabrazos", href: "/tienda?tipo=apoyabrazos" },
+    readout: { value: "180 km", name: "Ciclismo de un Ironman" },
   },
 ];
 
@@ -56,6 +42,14 @@ const NEW_SLUGS = PRODUCTS.filter((p) => p.isNew).map((p) => p.slug);
 const FEATURED = ["beta-system", "hydra-carbon-aero-bottle", "high-side-evo-arm-cups", "alpha-prime", "kappa-bullet", "bta-pro-bundle", "kappa-cage", "omega-one"];
 
 const CATEGORIES: Kind[] = ["hidratacion-delantera", "hidratacion-trasera", "apoyabrazos", "cockpit", "frenos", "accesorios"];
+
+/** Paraphrased from "TriRig vs other brands" on tririg.com. */
+const PILLARS = [
+  { title: "Aero primero", body: "Cada pieza se diseña, se prueba y se refina pensando en la velocidad.", icon: <path d="M4 26c8 0 12-12 22-12h10M4 18h12M8 32h18" /> },
+  { title: "Un sistema modular", body: "Las piezas funcionan juntas: mejoras tu bici sin empezar de cero.", icon: <path d="M6 6h12v12H6zM22 22h12v12H22zM22 6h12v12H22zM18 12h4M28 18v4" /> },
+  { title: "Ajuste fino", body: "Rangos de ajuste amplios para más posiciones y más cuerpos.", icon: <path d="M8 32V8M20 32V8M32 32V8M4 14h8M16 24h8M28 18h8" /> },
+  { title: "Compatibilidad clara", body: "Guías de qué calza con tu bici y qué no, antes de comprar.", icon: <path d="M20 4l13 7v9c0 8-6 13-13 16C13 33 7 28 7 20v-9zM14 20l4 4 8-8" /> },
+];
 
 const MARQUEE = ["Nadar", "Pedalear", "Correr", "Aero", "Hidratación", "Apoyabrazos", "Alpha", "Beta", "Kappa", "Omega"];
 
@@ -65,7 +59,7 @@ export default function Home() {
     <MotionProvider>
       <Splash />
       <h1 className="sr-only">{`${BRAND.name}: ${BRAND.tagline}`}</h1>
-      <VideoHero slides={HERO} />
+      <FilmHero {...FILM} chapters={CHAPTERS} />
 
       {/* Launch: the newest product, big */}
       <section className="carbono border-b border-linea" aria-labelledby="lanzamiento">
@@ -88,6 +82,29 @@ export default function Home() {
           <Link href="/producto/beta-system" className="group relative block aspect-[4/3] overflow-hidden rounded-tarjeta bg-white">
             <Image src={beta.images[0]} alt="Beta System montado detrás del sillín con tres portacaramagiolas" fill sizes="(min-width: 1024px) 40rem, 100vw" className="object-contain transition-transform duration-700 ease-(--ease-salida) group-hover:scale-[1.04]" />
           </Link>
+        </div>
+      </section>
+
+      {/* How TriRig designs: their own stated principles */}
+      <section className="carbono border-b border-linea" aria-labelledby="pilares">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
+          <p className="etiqueta text-senal">Así diseña TriRig</p>
+          <h2 id="pilares" className="display mt-3 max-w-[18ch] text-[2.1rem] sm:text-5xl">
+            Hecho para ir más rápido, no para verse rápido
+          </h2>
+          <ul className="mt-10 grid gap-px overflow-hidden rounded-tarjeta border border-linea bg-linea sm:grid-cols-2 lg:grid-cols-4">
+            {PILLARS.map((p, i) => (
+              <li key={p.title} className="bg-fondo p-6">
+                <span className="cifras etiqueta text-senal">0{i + 1}</span>
+                <svg aria-hidden="true" viewBox="0 0 40 40" className="mt-4 size-10 text-senal" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  {p.icon}
+                </svg>
+                <h3 className="mt-4 text-lg font-extrabold">{p.title}</h3>
+                <p className="mt-2 text-niebla">{p.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-niebla">Principios de diseño publicados por TriRig.</p>
         </div>
       </section>
 
@@ -138,28 +155,29 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Quote band */}
-      <section className="carbono relative overflow-hidden" aria-labelledby="cotiza">
-        <AmbientVideo id={1635} className="absolute inset-0 size-full object-cover opacity-30" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--fondo)_25%,transparent)]" />
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
-          <p className="etiqueta text-senal">Cómo comprar mientras tanto</p>
-          <h2 id="cotiza" className="display mt-3 max-w-[13ch] text-[2.4rem] sm:text-6xl">
-            Arma tu lista. Te cotizamos en pesos.
-          </h2>
-          <ol className="mt-10 grid max-w-4xl gap-6 sm:grid-cols-3">
-            {[
-              ["01", "Elige", "Agrega a tu lista lo que necesitas, con la versión que quieres."],
-              ["02", "Copia", "Con un toque copias la lista completa."],
-              ["03", "Cotiza", "La envías y te respondemos con precio, stock y despacho en Chile."],
-            ].map(([n, t, b]) => (
-              <li key={n} className="border-t-2 border-senal pt-4">
-                <p className="display cifras text-4xl text-senal">{n}</p>
-                <h3 className="display ancha mt-2 text-xl">{t}</h3>
-                <p className="mt-1 text-niebla">{b}</p>
-              </li>
-            ))}
-          </ol>
+      {/* Quote: steps + what the list actually looks like */}
+      <section className="tiza relative overflow-hidden" aria-labelledby="cotiza">
+        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center">
+          <div>
+            <p className="etiqueta text-tinta-suave">Cómo comprar mientras tanto</p>
+            <h2 id="cotiza" className="display mt-3 max-w-[13ch] text-[2.4rem] sm:text-6xl">
+              Arma tu lista. Te cotizamos en pesos.
+            </h2>
+            <ol className="mt-10 grid gap-6 sm:grid-cols-3">
+              {[
+                ["01", "Elige", "Agrega lo que necesitas, con la versión que quieres."],
+                ["02", "Copia", "Con un toque copias la lista completa."],
+                ["03", "Cotiza", "La envías y te respondemos con precio, stock y despacho en Chile."],
+              ].map(([n, t, b]) => (
+                <li key={n} className="border-t-2 border-tinta pt-4">
+                  <p className="display cifras text-4xl">{n}</p>
+                  <h3 className="mt-2 text-lg font-extrabold">{t}</h3>
+                  <p className="mt-1 text-tinta-suave">{b}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <QuoteListPreview />
         </div>
       </section>
 
