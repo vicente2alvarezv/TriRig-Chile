@@ -169,7 +169,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-linea">
         <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-niebla sm:px-8">
-          Sitio en preparación: precios en pesos y stock por confirmar. Videos de portada: Mixkit (licencia libre), provisorios.
+          Sitio en preparación: precios en pesos y stock por confirmar. Fotos y videos de producto: TriRig.
         </p>
       </div>
     </footer>

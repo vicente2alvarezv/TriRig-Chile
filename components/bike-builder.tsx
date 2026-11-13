@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { TriBike, ZONE_ANCHOR } from "@/components/tri-bike";
+import { BikeSpotlight } from "@/components/bike-spotlight";
 import type { Zone } from "@/lib/catalog";
 import { ZONES } from "@/lib/zones";
 
 /**
- * "Arma tu bici": tap a glowing point on the bike (or a chip) and the parts for that zone
- * appear below. Product cards are rendered on the server and passed in per zone.
+ * "Arma tu bici": tap a numbered point on the real build (or a chip) and the spotlight moves there,
+ * with that zone's parts below. Product cards are rendered on the server and passed in per zone.
  */
 export function BikeBuilder({ panels, initial = "delantera" }: { panels: Record<Zone, ReactNode>; initial?: Zone }) {
   const [zone, setZone] = useState<Zone>(initial);
@@ -15,35 +15,8 @@ export function BikeBuilder({ panels, initial = "delantera" }: { panels: Record<
 
   return (
     <div>
-      <div className="cuadricula relative rounded-tarjeta border border-linea p-3 sm:p-8">
-        <div className="relative mx-auto max-w-4xl">
-          <TriBike active={zone} spin className="w-full" title={`Bicicleta de triatlón, zona destacada: ${info.title}`} />
-          {ZONES.map((z, i) => {
-            const a = ZONE_ANCHOR[z.id];
-            const on = z.id === zone;
-            return (
-              <button
-                key={z.id}
-                type="button"
-                onClick={() => setZone(z.id)}
-                aria-pressed={on}
-                aria-label={z.title}
-                className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center"
-                style={{ left: `${a.left}%`, top: `${a.top}%` }}
-              >
-                {!on && <span aria-hidden="true" className="absolute size-7 animate-ping rounded-full bg-senal/40 motion-reduce:hidden" />}
-                <span
-                  aria-hidden="true"
-                  className={`cifras relative grid size-7 place-items-center rounded-full border-2 text-xs font-extrabold transition-transform group-hover:scale-110 ${
-                    on ? "border-senal bg-senal text-senal-tinta" : "border-senal bg-fondo text-senal"
-                  }`}
-                >
-                  {i + 1}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="overflow-hidden rounded-tarjeta border border-linea shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)]">
+        <BikeSpotlight active={zone} onSelect={setZone} priority sizes="(min-width: 1280px) 80rem, 100vw" />
       </div>
 
       <div role="group" aria-label="Zonas de la bici" className="carril -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">

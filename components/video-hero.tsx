@@ -1,25 +1,30 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useMotion } from "@/components/motion";
+
+export type HeroMedia =
+  /** A clip, optionally a vertical cut for phones and a [start, end] segment in seconds. */
+  | { kind: "video"; src: string; mobileSrc?: string; poster: string; segment?: [number, number] }
+  /** A still photo with a slow camera tour across it. */
+  | { kind: "tour"; src: string; alt: string };
 
 export interface HeroSlide {
   label: string;
   title: string;
   cta: { text: string; href: string };
-  video: string;
-  poster: string;
-  /** Corner readout: the Ironman distance of this leg. */
-  readout?: { name: string; distance: string };
+  media: HeroMedia;
+  /** Corner readout: a big figure and what it means. */
+  readout?: { value: string; name: string };
 }
 
 const SLIDE_MS = 7000;
 
 /**
- * Full-screen video carousel (same system as Revent): one muted looping clip per slide,
+ * Full-screen hero (same system as Revent): one muted clip or camera tour per slide,
  * auto-advance with a progress ring, pausable (WCAG 2.2.2), swipeable, only the visible clip plays.
- * Trig twist: an engineering readout draws the typical head angle of each kind of bike.
  */
 export function VideoHero({ slides }: { slides: HeroSlide[] }) {
   const { paused, toggle } = useMotion();
@@ -36,10 +41,15 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
   useEffect(() => {
     videos.current.forEach((v, i) => {
       if (!v) return;
-      if (i === index && !paused) v.play().catch(() => {});
-      else v.pause();
+      if (i === index && !paused) {
+        const m = slides[i].media;
+        if (m.kind === "video" && m.segment && (v.currentTime < m.segment[0] || v.currentTime >= m.segment[1])) v.currentTime = m.segment[0];
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
     });
-  }, [index, paused]);
+  }, [index, paused, slides]);
 
   const go = (step: 1 | -1) => setIndex((i) => (i + step + slides.length) % slides.length);
   const current = slides[index];
@@ -59,49 +69,66 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
       }}
       onPointerCancel={() => (start.current = null)}
     >
-      {slides.map((s, i) => (
-        <div
-          key={s.video}
-          role="group"
-          aria-roledescription="diapositiva"
-          aria-label={`${i + 1} de ${slides.length}: ${s.label}`}
-          aria-hidden={i !== index}
-          inert={i !== index}
-          className={`absolute inset-0 transition-opacity duration-700 ease-(--ease-salida) ${i === index ? "opacity-100" : "opacity-0"}`}
-        >
-          {/* Poster as background so a slow network never shows a black hero. */}
-          <video
-            ref={(el) => {
-              videos.current[i] = el;
-            }}
-            src={s.video}
-            poster={s.poster}
-            muted
-            loop
-            playsInline
-            autoPlay={i === 0}
-            preload={i === 0 ? "auto" : "metadata"}
-            className="absolute inset-0 size-full object-cover"
-            style={{ backgroundImage: `url(${s.poster})`, backgroundSize: "cover", backgroundPosition: "center" }}
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_11_10/0.9),rgb(8_11_10/0.15)_50%,rgb(8_11_10/0.45))]" />
-          <div className="absolute inset-0 cuadricula opacity-40 [mask-image:linear-gradient(to_top,black,transparent_60%)]" />
-        </div>
-      ))}
+      {slides.map((s, i) => {
+        const m = s.media;
+        const on = i === index;
+        return (
+          <div
+            key={s.label}
+            role="group"
+            aria-roledescription="diapositiva"
+            aria-label={`${i + 1} de ${slides.length}: ${s.label}`}
+            aria-hidden={!on}
+            inert={!on}
+            className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ease-(--ease-salida) ${on ? "opacity-100" : "opacity-0"}`}
+          >
+            {m.kind === "video" ? (
+              <video
+                ref={(el) => {
+                  videos.current[i] = el;
+                }}
+                poster={m.poster}
+                muted
+                loop
+                playsInline
+                autoPlay={i === 0}
+                preload={i === 0 ? "auto" : "metadata"}
+                onLoadedMetadata={(e) => {
+                  if (m.segment) e.currentTarget.currentTime = m.segment[0];
+                }}
+                onTimeUpdate={(e) => {
+                  // Loop only the chosen segment of the clip.
+                  if (m.segment && e.currentTarget.currentTime >= m.segment[1]) e.currentTarget.currentTime = m.segment[0];
+                }}
+                className="absolute inset-0 size-full object-cover"
+                style={{ backgroundImage: `url(${m.poster})`, backgroundSize: "cover", backgroundPosition: "center" }}
+              >
+                {m.mobileSrc && <source src={m.mobileSrc} media="(max-width: 767px)" type="video/mp4" />}
+                <source src={m.src} type="video/mp4" />
+              </video>
+            ) : (
+              <div key={on ? `tour-${index}` : "tour"} className={`absolute inset-0 ${on ? "recorrido" : ""}`} style={{ ["--dur" as string]: `${SLIDE_MS}ms` }}>
+                <Image src={m.src} alt={m.alt} fill sizes="100vw" className="object-cover" />
+              </div>
+            )}
+            <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_11_10/0.92),rgb(8_11_10/0.1)_55%,rgb(8_11_10/0.45))]" />
+          </div>
+        );
+      })}
 
-      {/* Corner readout: the three legs of a triathlon, the current one filling up. */}
-      <div aria-hidden="true" className="pointer-events-none absolute right-4 top-24 hidden w-64 text-right sm:block sm:right-8 sm:top-28">
+      {/* Corner readout */}
+      <div aria-hidden="true" className="pointer-events-none absolute right-4 top-24 hidden w-72 text-right sm:block sm:right-8 sm:top-28">
         {current.readout && (
           <div key={`r-${index}`}>
-            <p className="display cifras entra text-5xl">{current.readout.distance}</p>
+            <p className="display cifras entra text-5xl">{current.readout.value}</p>
             <p className="etiqueta entra mt-2 text-niebla" style={{ animationDelay: "120ms" }}>
               {current.readout.name}
             </p>
           </div>
         )}
-        <div className="mt-4 grid grid-cols-3 gap-1.5">
+        <div className="mt-4 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}>
           {slides.map((s, i) => (
-            <span key={s.video} className="h-1 overflow-hidden rounded-full bg-white/25">
+            <span key={s.label} className="h-1 overflow-hidden rounded-full bg-white/25">
               <span
                 key={`${index}-${paused}`}
                 className={`block h-full bg-senal ${i < index ? "w-full" : i === index && !paused ? "llena" : i === index ? "w-full" : "w-0"}`}
@@ -122,13 +149,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
           <h2 key={`t-${index}`} className="display entra mt-4 max-w-[13ch] text-[2.6rem] uppercase sm:text-7xl lg:text-[6.4rem]" style={{ animationDelay: "80ms" }}>
             {current.title}
           </h2>
-          <Link
-            key={`c-${index}`}
-            href={current.cta.href}
-            draggable={false}
-            className="boton entra mt-7"
-            style={{ animationDelay: "160ms" }}
-          >
+          <Link key={`c-${index}`} href={current.cta.href} draggable={false} className="boton entra mt-7" style={{ animationDelay: "160ms" }}>
             {current.cta.text}
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
               <path d="M2 7h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -138,10 +159,10 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
       </div>
 
       {/* Dots: the active one is a ring that fills while the slide plays. */}
-      <div className="absolute inset-x-0 bottom-7 flex justify-center gap-1 max-md:bottom-5 max-md:gap-0" role="group" aria-label="Elegir video">
+      <div className="absolute inset-x-0 bottom-7 flex justify-center gap-1 max-md:bottom-5 max-md:gap-0" role="group" aria-label="Elegir escena">
         {slides.map((s, i) => (
           <button
-            key={s.video}
+            key={s.label}
             type="button"
             onClick={() => setIndex(i)}
             aria-label={s.label}
@@ -176,7 +197,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
         type="button"
         onClick={toggle}
         aria-pressed={paused}
-        aria-label={paused ? "Reanudar videos" : "Pausar videos"}
+        aria-label={paused ? "Reanudar movimiento" : "Pausar movimiento"}
         className="absolute bottom-6 right-4 grid size-10 place-items-center rounded-full border border-white/60 hover:border-white max-md:bottom-5 max-md:size-11 sm:right-8"
       >
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="currentColor">

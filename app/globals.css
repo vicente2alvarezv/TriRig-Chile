@@ -218,6 +218,76 @@ body {
   input, select, textarea { font-size: 16px; }
 }
 
+/* ---------------------------------------------------------------------------
+ * Spotlight on the bike photo. Registered properties let the light glide between zones.
+ * ------------------------------------------------------------------------ */
+@property --sx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --sy { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --velo { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.foco {
+  transition: --sx 700ms var(--ease-salida), --sy 700ms var(--ease-salida), --velo 500ms ease;
+}
+.foco-on { --velo: 0.78; }
+.foco-velo {
+  /* An ellipse that reads as a circle on a 4:3 photo. */
+  background: radial-gradient(
+    ellipse 13% 17.3% at var(--sx) var(--sy),
+    transparent 0 55%,
+    rgb(4 7 6 / calc(var(--velo) * 0.55)) 75%,
+    rgb(4 7 6 / var(--velo)) 100%
+  );
+}
+.foco-anillo {
+  width: 13%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transition: left 700ms var(--ease-salida), top 700ms var(--ease-salida);
+}
+.foco-centro {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 3px solid var(--senal);
+  box-shadow: 0 0 24px 2px var(--senal), inset 0 0 24px rgb(212 255 58 / 0.35);
+}
+.foco-pulso {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid var(--senal);
+  animation: foco-pulso 1.8s ease-out infinite;
+}
+@keyframes foco-pulso {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.foco-etiqueta {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--senal);
+  color: var(--senal-tinta);
+  padding: 0.35rem 0.75rem;
+  box-shadow: 0 6px 20px -6px rgb(0 0 0 / 0.6);
+}
+[data-paused="true"] .foco-pulso { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .foco-pulso { display: none; }
+}
+
+/* Hero "camera tour" over a still photo: rear bottles → cockpit → front wheel → whole bike. */
+@keyframes recorrido {
+  0% { transform: scale(1.9) translate(21%, 19%); }
+  30% { transform: scale(1.9) translate(-21%, 14%); }
+  62% { transform: scale(1.9) translate(-19%, -20%); }
+  100% { transform: scale(1.12) translate(0, 0); }
+}
+.recorrido { animation: recorrido var(--dur, 7s) cubic-bezier(0.45, 0, 0.25, 1) both; }
+[data-paused="true"] .recorrido { animation-play-state: paused; }
+
 /* Native dialog used as a side drawer. */
 dialog.cajon {
   margin: 0 0 0 auto;

@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ZONE_ANCHOR } from "@/components/tri-bike";
 import { getProduct, KIND_LABEL, PRODUCTS, type Kind } from "@/lib/catalog";
-import { framePoints, TT_GEOMETRY } from "@/lib/domain/geometry";
-import { ZONES } from "@/lib/zones";
+import { BIKE_PHOTO, ZONES } from "@/lib/zones";
 
 describe("catálogo", () => {
   it("no repite productos", () => {
@@ -26,27 +24,20 @@ describe("catálogo", () => {
   it("no muestra precios en pesos hasta que el distribuidor los confirme", () => {
     expect(PRODUCTS.filter((p) => p.price !== undefined)).toEqual([]);
   });
-
-  it("cada zona de la bici apunta a productos que existen", () => {
-    for (const z of ZONES) for (const slug of z.products) expect(getProduct(slug), `${z.id} → ${slug}`).toBeDefined();
-  });
 });
 
-describe("dibujo de la bici", () => {
-  it("respeta el largo de vainas y deja el eje delantero a la altura del trasero", () => {
-    const p = framePoints(TT_GEOMETRY);
-    expect(Math.hypot(p.rearAxle.x, p.rearAxle.y)).toBeCloseTo(TT_GEOMETRY.chainstay, 5);
-    expect(p.frontAxle.y).toBe(p.rearAxle.y);
-    expect(p.wheelbase).toBeGreaterThan(900);
-    expect(p.wheelbase).toBeLessThan(1100);
+describe("zonas de la bici", () => {
+  it("cada zona apunta a productos que existen", () => {
+    for (const z of ZONES) for (const slug of z.products) expect(getProduct(slug), `${z.id} → ${slug}`).toBeDefined();
   });
 
-  it("los puntos tocables quedan dentro del dibujo", () => {
-    for (const a of Object.values(ZONE_ANCHOR)) {
-      expect(a.left).toBeGreaterThan(0);
-      expect(a.left).toBeLessThan(100);
-      expect(a.top).toBeGreaterThan(0);
-      expect(a.top).toBeLessThan(100);
+  it("los puntos de cada zona caen dentro de la foto", () => {
+    for (const z of ZONES) {
+      expect(z.spot.x, z.id).toBeGreaterThan(5);
+      expect(z.spot.x, z.id).toBeLessThan(95);
+      expect(z.spot.y, z.id).toBeGreaterThan(5);
+      expect(z.spot.y, z.id).toBeLessThan(95);
     }
+    expect(BIKE_PHOTO.width / BIKE_PHOTO.height).toBeCloseTo(4 / 3, 5);
   });
 });

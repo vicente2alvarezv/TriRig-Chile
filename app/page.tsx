@@ -10,14 +10,36 @@ import { Splash } from "@/components/splash";
 import { VideoHero, type HeroSlide } from "@/components/video-hero";
 import { BRAND, byKind, getProduct, KIND_LABEL, PRODUCTS, type Kind } from "@/lib/catalog";
 
-/** Free stock clips (Mixkit License), hotlinked while this is a prototype (PLAN R6). */
-const mixkit = (id: number) => ({ video: `https://assets.mixkit.co/videos/${id}/${id}-720.mp4`, poster: `https://assets.mixkit.co/videos/${id}/${id}-thumb-720-0.jpg` });
+/**
+ * Official TriRig media (Beta System launch film + build photo), hotlinked from their store until the
+ * brand kit is hosted here (PLAN R6). The launch loop is cut in two scenes: aero on the arm cups, and the
+ * hand reaching back for a bottle.
+ */
+const FILES = "https://cdn.shopify.com/s/files/1/0561/0848/2729/files/";
+const LAUNCH = { src: `${FILES}beta-system-launch-loop-desktop.mp4`, mobileSrc: `${FILES}beta-system-launch-loop-mobile.mp4` };
 
-/** Read in order, the three slides make one sentence: the three legs of a triathlon. */
 const HERO: HeroSlide[] = [
-  { label: "Natación", title: "Sales del agua", cta: { text: "Arma tu bici", href: "/arma-tu-bici" }, readout: { name: "Natación Ironman", distance: "3,8 km" }, ...mixkit(33192) },
-  { label: "Ciclismo", title: "Te pones aero", cta: { text: "Ver manubrios y apoyabrazos", href: "/tienda?tipo=apoyabrazos" }, readout: { name: "Ciclismo Ironman", distance: "180 km" }, ...mixkit(40868) },
-  { label: "Trote", title: "Y llegas entero a correr", cta: { text: "Ver hidratación", href: "/tienda?tipo=hidratacion-delantera" }, readout: { name: "Maratón Ironman", distance: "42,2 km" }, ...mixkit(609) },
+  {
+    label: "Apoyabrazos",
+    title: "Horas en posición aero",
+    cta: { text: "Ver apoyabrazos", href: "/tienda?tipo=apoyabrazos" },
+    readout: { value: "180 km", name: "Ciclismo de un Ironman" },
+    media: { kind: "video", ...LAUNCH, poster: `${FILES}08-beta-system-riding.jpg`, segment: [4, 6.9] },
+  },
+  {
+    label: "Hidratación trasera",
+    title: "Toma agua sin frenar",
+    cta: { text: "Ver Beta System", href: "/producto/beta-system" },
+    readout: { value: "×3", name: "Caramagiolas detrás del sillín" },
+    media: { kind: "video", ...LAUNCH, poster: `${FILES}09-beta-system-riding-closeup.jpg`, segment: [0, 3.6] },
+  },
+  {
+    label: "Nivel élite",
+    title: "Cada pieza, nivel pro",
+    cta: { text: "Arma tu bici", href: "/arma-tu-bici" },
+    readout: { value: "5 zonas", name: "Un solo sistema" },
+    media: { kind: "tour", src: `${FILES}08-beta-system-riding.jpg`, alt: "Bici de triatlón con componentes TriRig, recorrida en detalle" },
+  },
 ];
 
 const NEW_SLUGS = PRODUCTS.filter((p) => p.isNew).map((p) => p.slug);
