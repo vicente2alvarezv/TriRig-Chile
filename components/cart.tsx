@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getProduct } from "@/lib/catalog";
+import { whatsappUrl } from "@/lib/contact";
 import { addLine, lineKey, listCount, MAX_QTY, quoteText, setQty, type ListLine } from "@/lib/domain/money";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 
 const STORAGE_KEY = "tririg-cl.lista.v1";
 
@@ -110,8 +112,9 @@ function ListPanel() {
   const { lines, update, close, count } = useList();
   const [copied, setCopied] = useState<"ok" | "error" | null>(null);
 
+  const text = quoteText(lines, (slug) => getProduct(slug)?.name);
+
   const copy = async () => {
-    const text = quoteText(lines, (slug) => getProduct(slug)?.name);
     try {
       await navigator.clipboard.writeText(text);
       setCopied("ok");
@@ -179,13 +182,19 @@ function ListPanel() {
             })}
           </ul>
           <div className="border-t border-linea-clara px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4">
-            <p className="text-sm text-tinta-suave">Los precios en pesos y el despacho dentro de Chile se confirman al cotizar.</p>
-            <button type="button" className="boton mt-4 w-full" onClick={copy}>
-              Copiar lista para cotizar
+            <p className="text-sm text-tinta-suave">
+              Se abre WhatsApp con tu lista ya escrita: solo tienes que enviarla. Te respondemos con precio en pesos, stock y despacho dentro de Chile.
+            </p>
+            <a className="boton whatsapp mt-4 w-full" href={whatsappUrl(text)} target="_blank" rel="noopener">
+              <WhatsAppIcon />
+              Enviar cotización por WhatsApp
+            </a>
+            <button type="button" className="boton-linea mt-3 w-full" onClick={copy}>
+              Copiar lista
             </button>
             <p className="mt-2 min-h-5 text-center text-sm font-semibold" aria-live="polite">
-              {copied === "ok" && "Lista copiada. Pégala en WhatsApp o Instagram."}
-              {copied === "error" && "No se pudo copiar. Mantén presionado el texto para copiarlo a mano."}
+              {copied === "ok" && "Lista copiada. Pégala donde quieras."}
+              {copied === "error" && "No se pudo copiar. Usa el botón de WhatsApp."}
             </p>
           </div>
         </>

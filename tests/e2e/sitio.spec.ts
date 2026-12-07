@@ -44,6 +44,12 @@ test("agregar a la lista con versión y verla en el panel", async ({ page }) => 
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Beta System")).toBeVisible();
   await expect(panel.getByText("Direct Mount")).toBeVisible();
+  // the WhatsApp button opens the owner's chat with the quote already written
+  const wa = panel.getByRole("link", { name: "Enviar cotización por WhatsApp" });
+  const href = new URL((await wa.getAttribute("href"))!);
+  expect(href.origin + href.pathname).toBe("https://wa.me/56988186974");
+  expect(href.searchParams.get("text")).toBe("Hola TriRig Chile, quiero cotizar:\n• 1 × Beta System (Direct Mount)");
+  await expect(wa).toHaveAttribute("target", "_blank");
   // persists across reloads
   await page.reload();
   await page.getByRole("button", { name: /Abrir tu lista, 1 producto/ }).first().click();

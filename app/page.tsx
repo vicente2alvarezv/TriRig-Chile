@@ -166,8 +166,8 @@ export default function Home() {
             <ol className="mt-10 grid gap-6 sm:grid-cols-3">
               {[
                 ["01", "Elige", "Agrega lo que necesitas, con la versión que quieres."],
-                ["02", "Copia", "Con un toque copias la lista completa."],
-                ["03", "Cotiza", "La envías y te respondemos con precio, stock y despacho en Chile."],
+                ["02", "Envía", "Con un toque se abre WhatsApp con tu lista ya escrita."],
+                ["03", "Cotiza", "Te respondemos con precio en pesos, stock y despacho en Chile."],
               ].map(([n, t, b]) => (
                 <li key={n} className="border-t-2 border-tinta pt-4">
                   <p className="display cifras text-4xl">{n}</p>

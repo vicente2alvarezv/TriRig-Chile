@@ -38,7 +38,7 @@ Sitio del distribuidor de TriRig en Chile (tririg.com es la marca original, en E
 ## 5. Pendientes explícitos
 
 1. Lista de precios en CLP, stock y tiempos de entrega.
-2. Canal de contacto oficial (WhatsApp, correo, Instagram) y dirección si hay tienda física.
+2. ~~WhatsApp~~ listo: la lista se envía al +56 9 8818 6974 (lib/contact.ts) con el mensaje ya escrito. Falta correo, Instagram y dirección si hay tienda física.
 3. Kit de marca de TriRig (logo, fotos, videos) para alojarlo en el sitio.
 4. Políticas de cambios, garantía y despacho en Chile, con revisión de abogado.
 5. Pasarela de pago y cuenta de comercio.

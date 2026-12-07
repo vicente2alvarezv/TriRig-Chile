@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getProduct } from "@/lib/catalog";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 
 /** A static picture of what "Tu lista" looks like, built from real products (purely illustrative). */
 const SAMPLE: { slug: string; option?: string; qty: number }[] = [
@@ -34,7 +35,10 @@ export function QuoteListPreview() {
             );
           })}
         </ul>
-        <div className="mt-4 rounded-full bg-tinta py-3 text-center font-extrabold text-tiza">Copiar lista para cotizar</div>
+        <div className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#25d366] py-3 font-extrabold text-[#06180d]">
+          <WhatsAppIcon size={20} />
+          Enviar cotización por WhatsApp
+        </div>
         <p className="mt-3 rounded-control bg-tiza p-3 font-mono text-xs leading-relaxed text-tinta-suave">
           Hola TriRig Chile, quiero cotizar:
           <br />• 1 × Beta System (Saddle Clamp)
@@ -42,7 +46,7 @@ export function QuoteListPreview() {
           <br />• 1 × High Side EVO Arm Cups (Abierta)
         </p>
       </div>
-      <figcaption className="sr-only">Así se ve la lista con tres productos y el texto que se copia.</figcaption>
+      <figcaption className="sr-only">Así se ve la lista con tres productos y el mensaje que llega por WhatsApp.</figcaption>
     </figure>
   );
 }

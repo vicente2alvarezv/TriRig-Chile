@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ListButton, ListIcon, useList } from "@/components/cart";
 import { Logo } from "@/components/logo";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { KIND_LABEL, type Kind } from "@/lib/catalog";
+import { WHATSAPP, whatsappUrl } from "@/lib/contact";
 
 const NAV = [
   { href: "/arma-tu-bici", label: "Arma tu bici", match: (p: string) => p === "/arma-tu-bici" },
@@ -158,6 +160,12 @@ export function SiteFooter() {
               <Link className="inline-flex min-h-11 items-center hover:text-senal" href="/arma-tu-bici">
                 Arma tu bici
               </Link>
+            </li>
+            <li>
+              <a className="inline-flex min-h-11 items-center gap-2 hover:text-senal" href={whatsappUrl("Hola TriRig Chile, tengo una consulta:")} rel="noopener" target="_blank">
+                <WhatsAppIcon size={18} />
+                WhatsApp {WHATSAPP.display}
+              </a>
             </li>
             <li>
               <a className="inline-flex min-h-11 items-center hover:text-senal" href="https://tririg.com" rel="noopener" target="_blank">

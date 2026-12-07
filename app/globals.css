@@ -275,6 +275,11 @@ dialog.cajon {
 /* Calm register for paying: ink button on chalk, the lime stays for discovery. */
 dialog.cajon .boton { background: var(--tinta); color: var(--tiza); }
 dialog.cajon .boton:hover { box-shadow: 0 8px 24px -10px var(--tinta); }
+/* WhatsApp's own green, so the send button is recognized at a glance (dark ink keeps AA contrast). */
+.boton.whatsapp,
+dialog.cajon .boton.whatsapp { background: #25d366; color: #06180d; white-space: normal; text-align: center; }
+.boton.whatsapp:hover,
+dialog.cajon .boton.whatsapp:hover { box-shadow: 0 8px 24px -8px #25d366; }
 dialog.cajon::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(2px); }
 dialog.cajon[open] { animation: cajon 320ms var(--ease-salida); }
 @keyframes cajon { from { transform: translateX(100%); } to { transform: none; } }
